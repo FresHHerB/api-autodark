@@ -48,8 +48,18 @@ const server = app.listen(config.port, '0.0.0.0', async () => {
   const cleanupStatus = cleanupService.getCleanupStatus();
   logger.info(`🧹 Cleanup Service: ${cleanupStatus.isRunning ? 'Ativo' : 'Inativo'} - Output Max Age: ${cleanupStatus.maxAgeHours}h - Interval: ${cleanupStatus.intervalHours}h`);
 
-  // Start localtunnel to expose API publicly
-  await tunnelService.startTunnel();
+  // Start Cloudflare Tunnel to expose API publicly
+  logger.info('🚇 Initiating tunnel service...');
+  try {
+    const tunnelUrl = await tunnelService.startTunnel();
+    if (tunnelUrl) {
+      logger.info(`✅ Tunnel successfully started: ${tunnelUrl}`);
+    } else {
+      logger.warn('⚠️ Tunnel was not started (check NODE_ENV or tunnel configuration)');
+    }
+  } catch (error) {
+    logger.error('❌ Failed to start tunnel:', error);
+  }
 });
 
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));

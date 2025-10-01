@@ -31,7 +31,11 @@ const envSchema = Joi.object({
   TEMP_FILE_MAX_AGE_HOURS: Joi.number().default(24),
 
   // Cloudflare Tunnel
-  CLOUDFLARE_TUNNEL_TOKEN: Joi.string().optional()
+  CLOUDFLARE_TUNNEL_TOKEN: Joi.string().allow('').optional(),
+
+  // Cloudflare Access (Service Token for API authentication)
+  CF_ACCESS_CLIENT_ID: Joi.string().optional(),
+  CF_ACCESS_CLIENT_SECRET: Joi.string().optional()
 }).unknown();
 
 const { error, value: envVars } = envSchema.validate(process.env);
@@ -77,6 +81,8 @@ export const config = {
 
   // Cloudflare Tunnel Configuration
   cloudflare: {
-    tunnelToken: envVars.CLOUDFLARE_TUNNEL_TOKEN
+    tunnelToken: envVars.CLOUDFLARE_TUNNEL_TOKEN,
+    accessClientId: envVars.CF_ACCESS_CLIENT_ID,
+    accessClientSecret: envVars.CF_ACCESS_CLIENT_SECRET
   }
 } as const;

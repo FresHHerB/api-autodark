@@ -25,12 +25,25 @@ const corsOrigins = allowedOrigins === '*' ? true : allowedOrigins.split(',').ma
 app.use(cors({
   origin: corsOrigins,
   methods: ['GET', 'POST', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-API-Key', 'X-Requested-With'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-API-Key', 'X-Requested-With', 'CF-Access-Client-Id', 'CF-Access-Client-Secret'],
   credentials: true
 }));
 
 app.use(express.json({ limit: '100mb' }));
 app.use(express.urlencoded({ extended: true, limit: '100mb' }));
+
+// Cloudflare Access headers middleware (inject Service Token for authenticated requests)
+app.use((req, _res, next) => {
+  // If Cloudflare Access credentials are configured, add them to outgoing requests
+  if (config.cloudflare.accessClientId && config.cloudflare.accessClientSecret) {
+    // Store in request context for use in API calls
+    (req as any).cloudflareAccess = {
+      clientId: config.cloudflare.accessClientId,
+      clientSecret: config.cloudflare.accessClientSecret
+    };
+  }
+  next();
+});
 
 app.use((req, res, next) => {
   const requestId = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
